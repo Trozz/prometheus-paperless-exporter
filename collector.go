@@ -28,12 +28,25 @@ type collectorOptions struct {
 	timeout             time.Duration
 	enableRemoteNetwork bool
 	enabledIDs          []string
+	disabledIDs         []string
 }
 
 func newCollector(opts collectorOptions) (prometheus.Collector, error) {
+	disabled := make(map[string]struct{}, len(opts.disabledIDs))
+	for _, id := range opts.disabledIDs {
+		if _, ok := knownCollectors[id]; !ok {
+			return nil, fmt.Errorf("unknown collector in --disable-collectors: %s", id)
+		}
+		disabled[id] = struct{}{}
+	}
+
 	var members []multiCollectorMember
 
 	add := func(id string, fn func(*client.Client) multiCollectorMember) {
+		if _, skip := disabled[id]; skip {
+			return
+		}
+
 		// Remote collector is treated specially since it depends on external
 		// network and should only be enabled when requested.
 		if id == remoteVersionCollectorID && !opts.enableRemoteNetwork {

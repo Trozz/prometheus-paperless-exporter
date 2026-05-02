@@ -156,6 +156,7 @@ func TestCollectorError(t *testing.T) {
 		name                string
 		enableRemoteNetwork bool
 		enabled             []string
+		disabled            []string
 		wantErr             error
 	}{
 		{name: "default"},
@@ -177,11 +178,21 @@ func TestCollectorError(t *testing.T) {
 			enableRemoteNetwork: true,
 			enabled:             []string{"remote_version"},
 		},
+		{
+			name:     "disable known collector",
+			disabled: []string{"task"},
+		},
+		{
+			name:     "disable unknown collector",
+			disabled: []string{"nonexistent"},
+			wantErr:  cmpopts.AnyError,
+		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			_, err := newCollector(collectorOptions{
 				enableRemoteNetwork: tc.enableRemoteNetwork,
 				enabledIDs:          tc.enabled,
+				disabledIDs:         tc.disabled,
 			})
 
 			if diff := cmp.Diff(tc.wantErr, err, cmpopts.EquateErrors()); diff != "" {

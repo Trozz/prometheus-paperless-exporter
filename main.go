@@ -25,6 +25,7 @@ var disableExporterMetrics = kingpin.Flag("web.disable-exporter-metrics", "Exclu
 var enableRemoteNetwork = kingpin.Flag("enable-remote-network", "Include calls to API endpoints that require public internet access for your paperless instance (e.g. checking for a paperless version)").Bool()
 var timeout = kingpin.Flag("scrape-timeout", "Maximum duration for a scrape").Default("1m").Duration()
 var collectorsFlag = kingpin.Flag("collectors", "Comma-separated list of collectors to enable. If empty all standard collectors are enabled.").String()
+var disableCollectorsFlag = kingpin.Flag("disable-collectors", "Comma-separated list of collectors to disable. Applied after --collectors. Useful for excluding high-cardinality collectors (e.g. task) when most others are wanted.").String()
 
 func main() {
 	var clientFlags client.Flags
@@ -51,11 +52,20 @@ func main() {
 		}
 	}
 
+	var disabledCollectors []string
+
+	for _, s := range strings.Split(strings.TrimSpace(*disableCollectorsFlag), ",") {
+		if s = strings.TrimSpace(s); s != "" {
+			disabledCollectors = append(disabledCollectors, s)
+		}
+	}
+
 	collector, err := newCollector(collectorOptions{
 		client:              client,
 		timeout:             *timeout,
 		enableRemoteNetwork: *enableRemoteNetwork,
 		enabledIDs:          enabledCollectors,
+		disabledIDs:         disabledCollectors,
 	})
 	if err != nil {
 		log.Fatalf("Collector: %v", err)
