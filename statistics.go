@@ -59,7 +59,9 @@ func (c *statisticsCollector) collect(ctx context.Context, ch chan<- prometheus.
 	}
 
 	ch <- prometheus.MustNewConstMetric(c.documentsTotalDesc, prometheus.GaugeValue, float64(statistics.DocumentsTotal))
-	ch <- prometheus.MustNewConstMetric(c.documentsInboxDesc, prometheus.GaugeValue, float64(statistics.DocumentsInbox))
+	if statistics.DocumentsInbox != nil {
+		ch <- prometheus.MustNewConstMetric(c.documentsInboxDesc, prometheus.GaugeValue, float64(*statistics.DocumentsInbox))
+	}
 
 	for _, documentFileTypeCount := range statistics.DocumentFileTypeCounts {
 		ch <- prometheus.MustNewConstMetric(c.documentFileTypeCountsDesc, prometheus.GaugeValue, float64(documentFileTypeCount.MimeTypeCount), documentFileTypeCount.MimeType)

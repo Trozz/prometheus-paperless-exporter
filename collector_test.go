@@ -73,9 +73,6 @@ paperless_statistics_correspondent_count 0
 # HELP paperless_statistics_document_type_count Total number of document types.
 # TYPE paperless_statistics_document_type_count gauge
 paperless_statistics_document_type_count 0
-# HELP paperless_statistics_documents_inbox_count Total number of documents that have the defined 'Inbox' tag.
-# TYPE paperless_statistics_documents_inbox_count gauge
-paperless_statistics_documents_inbox_count 0
 # HELP paperless_statistics_documents_total Total number of documents.
 # TYPE paperless_statistics_documents_total gauge
 paperless_statistics_documents_total 0

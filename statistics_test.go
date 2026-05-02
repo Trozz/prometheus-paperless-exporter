@@ -18,8 +18,8 @@ type fakeStatisticsClient struct {
 func (c *fakeStatisticsClient) GetStatistics(ctx context.Context) (*client.Statistics, *client.Response, error) {
 	statistics := &client.Statistics{
 		DocumentsTotal: 1447,
-		DocumentsInbox: 273,
-		InboxTag:       1,
+		DocumentsInbox: client.Int64(273),
+		InboxTag:       client.Int64(1),
 		InboxTags:      []int64{1},
 		DocumentFileTypeCounts: []client.StatisticsDocumentFileType{
 			{
